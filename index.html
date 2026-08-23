@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MISSION : บริหารประเทศ | อำนาจบริหาร ม.1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fdfbf7;
+      --bg-card: #ffffff;
+      --pastel-blue: #e0f2fe;
+      --pastel-orange: #ffedd5;
+      --pastel-green: #d1fae5;
+      --pastel-yellow: #fef3c7;
+      --primary-orange: #f97316;
+      --primary-blue: #0284c7;
+      --primary-green: #10b981;
+      --text-main: #334155;
+      --text-muted: #64748b;
+      --radius: 20px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+    body { background-color: var(--bg-cream); color: var(--text-main); overflow-x: hidden; line-height: 1.6; }
+
+    /* Sticky Navigation */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(253, 251, 247, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      padding: 12px 24px;
+    }
+    .nav-container { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.2rem; font-weight: 800; color: var(--primary-orange); display: flex; align-items: center; gap: 8px; }
+    .badge-bar { display: flex; gap: 6px; }
+    .badge-item { background: #f1f5f9; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; opacity: 0.4; transition: 0.3s; }
+    .badge-item.active { opacity: 1; background: var(--pastel-orange); color: var(--primary-orange); border: 1px solid var(--primary-orange); }
+
+    .progress-bar-container { max-width: 900px; margin: 8px auto 0; background: #e2e8f0; height: 8px; border-radius: 10px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary-orange), var(--primary-blue)); transition: width 0.4s ease; }
+
+    /* Main Container */
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px 80px; }
+
+    /* Cards & Sections */
+    .section-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #f1f5f9;
+      display: none;
+    }
+    .section-card.active { display: block; animation: fadeIn 0.4s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    h1 { font-size: 2.2rem; font-weight: 800; color: #1e293b; line-height: 1.2; }
+    h2 { font-size: 1.4rem; font-weight: 700; color: #1e293b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    p { font-size: 1rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* Buttons & Interactive Elements */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 28px; border-radius: 30px; border: none;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-orange { background: var(--primary-orange); color: white; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
+    .btn-orange:hover { transform: translateY(-2px); background: #ea580c; }
+    .btn-blue { background: var(--primary-blue); color: white; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); }
+    .btn-blue:hover { transform: translateY(-2px); }
+    .btn-secondary { background: #cbd5e1; color: var(--text-main); }
+
+    .option-btn {
+      width: 100%; text-align: left; padding: 14px 18px; margin: 8px 0;
+      border: 2px solid #e2e8f0; border-radius: 14px; background: white;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .option-btn:hover { border-color: var(--primary-blue); background: var(--pastel-blue); }
+    .option-btn.selected { border-color: var(--primary-blue); background: var(--pastel-blue); }
+
+    .feedback-box { padding: 14px 18px; border-radius: 14px; margin-top: 12px; display: none; font-weight: 600; font-size: 0.95rem; }
+    .feedback-box.correct { background: var(--pastel-green); color: #065f46; border: 1px solid #a7f3d0; }
+    .feedback-box.incorrect { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Custom Layouts */
+    .hero-box { text-align: center; padding: 20px 0; }
+    .hero-img { width: 100%; max-width: 450px; height: 200px; margin: 20px auto; background: linear-gradient(135deg, #fef3c7, #ffedd5); border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 4.5rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+
+    .power-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .power-card:hover { transform: translateY(-4px); }
+    .power-card.active { border-color: var(--primary-orange); background: var(--pastel-orange); }
+
+    .flow-step { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; text-align: center; cursor: pointer; }
+    .flow-step:hover { border-color: var(--primary-blue); background: var(--pastel-blue); }
+
+    .cabinet-layout { background: linear-gradient(135deg, var(--pastel-yellow), var(--pastel-orange)); border-radius: var(--radius); padding: 24px; text-align: center; margin: 20px 0; }
+    .pm-box { background: white; padding: 16px; border-radius: 16px; display: inline-block; cursor: pointer; border: 2px solid var(--primary-orange); box-shadow: var(--shadow); }
+
+    /* Drag & Drop */
+    .drag-container { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .drop-zone { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 16px; min-height: 180px; text-align: center; }
+    .drag-item { background: white; border: 1px solid #cbd5e1; padding: 10px; border-radius: 12px; margin: 8px 0; cursor: grab; font-weight: 600; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+    /* Accordion / Cards Reveal */
+    .reveal-card { background: white; border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px; cursor: pointer; margin-bottom: 12px; transition: 0.2s; }
+    .reveal-card.open { border-color: var(--primary-blue); background: var(--pastel-blue); }
+
+    /* Modals */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 200; }
+    .modal-card { background: white; padding: 24px; border-radius: 24px; max-width: 480px; width: 90%; }
+
+    /* Final Simulation Status Bar */
+    .stat-bar-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #f8fafc; padding: 12px; border-radius: 14px; margin-bottom: 16px; text-align: center; font-size: 0.8rem; font-weight: 700; }
+    .stat-val { font-size: 1.1rem; color: var(--primary-orange); }
+
+    @media (max-width: 768px) {
+      .grid-3, .grid-2, .drag-container, .stat-bar-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER NAVIGATION -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">🏛️ MISSION : บริหารประเทศ</div>
+      <div class="badge-bar">
+        <span class="badge-item" id="badge-1">🏛️ สำรวจ</span>
+        <span class="badge-item" id="badge-2">👔 ที่ปรึกษา</span>
+        <span class="badge-item" id="badge-3">🏆 ผู้เชี่ยวชาญ</span>
+      </div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="main-progress"></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- SECTION 1: HERO -->
+    <section class="section-card active" id="sec-1">
+      <div class="hero-box">
+        <h1>อำนาจบริหาร</h1>
+        <p style="font-size:1.2rem; font-weight:700; color:var(--primary-orange); margin-top:4px;">ใครเป็นคนบริหารประเทศ?</p>
+        <p style="margin-top:12px;">“มาต่อกันที่อำนาจที่ 2 กัน… อำนาจบริหาร คือพลังที่ทำให้นโยบายและกฎหมายถูกนำไปปฏิบัติจริง แล้วใครคือกลไกสำคัญในการบริหารประเทศ?”</p>
+        <div class="hero-illustration hero-img">🏛️ 👨‍💼 🇹🇭</div>
+        <button class="btn btn-orange" onclick="nextSection(2)">🚀 เริ่มภารกิจบริหารประเทศ</button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 3 POWERS OVERVIEW -->
+    <section class="section-card" id="sec-2">
+      <h2>1. อำนาจอธิปไตยทั้ง 3 ส่วน</h2>
+      <p>คลิกเลือกเพื่อดูความสัมพันธ์ก่อนเจาะลึก <strong>อำนาจบริหาร</strong></p>
+
+      <div class="grid-3">
+        <div class="power-card" onclick="selectPowerCard(this, 'นิติบัญญัติ')">
+          <div style="font-size:2rem;">📜</div>
+          <strong>อำนาจนิติบัญญัติ</strong>
+          <small style="display:block;">"ออกกฎหมาย"</small>
+        </div>
+        <div class="power-card active" id="exec-power-card" onclick="selectPowerCard(this, 'บริหาร')">
+          <div style="font-size:2rem;">🏛️</div>
+          <strong style="color:var(--primary-orange);">อำนาจบริหาร</strong>
+          <small style="display:block;">"บริหารประเทศ"</small>
+        </div>
+        <div class="power-card" onclick="selectPowerCard(this, 'ตุลาการ')">
+          <div style="font-size:2rem;">⚖️</div>
+          <strong>อำนาจตุลาการ</strong>
+          <small style="display:block;">"พิจารณาพิพากษาคดี"</small>
+        </div>
+      </div>
+
+      <div class="quiz-box" style="margin-top:24px; background:#f8fafc; padding:16px; border-radius:16px;">
+        <p><strong>❓ คำถามทดสอบ:</strong> "ถ้ากฎหมายถูกออกมาแล้ว ใครมีหน้าที่ทำให้นโยบายและกฎหมายถูกนำไปใช้จริง?"</p>
+        <button class="option-btn" onclick="checkQ1(this, true)">A. ฝ่ายบริหาร</button>
+        <button class="option-btn" onclick="checkQ1(this, false)">B. ฝ่ายตุลาการ</button>
+        <button class="option-btn" onclick="checkQ1(this, false)">C. ประชาชนเพียงฝ่ายเดียว</button>
+        <div class="feedback-box" id="fb-q1"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec2-next" style="display:none;" onclick="nextSection(3)">ไปต่อกันเลย →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: WHO IS EXECUTIVE? -->
+    <section class="section-card" id="sec-3">
+      <h2>2. ใครคือฝ่ายบริหาร?</h2>
+      <p>คลิกที่กล่องด้านล่างเพื่อสำรวจสายการใช้อำนาจบริหารประเทศ (คลิกแต่ละกล่องเพื่อดูรายละเอียด)</p>
+
+      <div style="display:flex; flex-direction:column; gap:10px; max-width:400px; margin:20px auto; text-align:center;">
+        <div class="flow-step" onclick="showPopup('cabinet')">👥 คณะรัฐมนตรี</div>
+        <div>↓</div>
+        <div class="flow-step" onclick="showPopup('pm')">👤 นายกรัฐมนตรี + รัฐมนตรีอื่น ๆ</div>
+        <div>↓</div>
+        <div class="flow-step" onclick="showPopup('gov')">🏛️ บริหารราชการแผ่นดิน</div>
+        <div>↓</div>
+        <div class="flow-step" onclick="showPopup('agency')">🏢 หน่วยงานของรัฐ</div>
+        <div>↓</div>
+        <div class="flow-step" style="background:var(--pastel-green);">👨‍👩‍👧‍👦 ประชาชน</div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" onclick="nextSection(4)">เข้าใจโครงสร้างแล้ว →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CABINET STRUCTURE & MINI QUIZ -->
+    <section class="section-card" id="sec-4">
+      <h2>3. โครงสร้างคณะรัฐมนตรี</h2>
+      <p>คณะรัฐมนตรีประกอบด้วย <strong>นายกรัฐมนตรี 1 คน</strong> และ <strong>รัฐมนตรีอื่นอีกไม่เกิน 35 คน</strong></p>
+
+      <div class="cabinet-layout">
+        <div class="pm-box" onclick="alert('นายกรัฐมนตรี: เป็นหัวหน้าฝ่ายบริหารและผู้นำคณะรัฐมนตรี (1 คน)')">
+          <div style="font-size:2.5rem;">👤</div>
+          <strong>นายกรัฐมนตรี</strong>
+          <div style="color:var(--primary-orange); font-weight:800;">1 คน</div>
+        </div>
+        <div style="margin:16px 0; font-size:1.5rem; font-weight:800;">+</div>
+        <div style="background:white; padding:16px; border-radius:16px; display:inline-block; border:2px dashed var(--primary-blue);">
+          <div style="font-size:2rem;">👥 👥 👥</div>
+          <strong>รัฐมนตรีอื่น ๆ</strong>
+          <div style="color:var(--primary-blue); font-weight:800;">ไม่เกิน 35 คน</div>
+        </div>
+      </div>
+
+      <div class="quiz-box" style="background:#f8fafc; padding:16px; border-radius:16px;">
+        <p><strong>❓ คำถาม:</strong> "ถ้าคณะรัฐมนตรีมีนายกรัฐมนตรี 1 คน และรัฐมนตรีอีก 30 คน จะถือว่าเกินจำนวนที่กำหนดหรือไม่?"</p>
+        <button class="option-btn" onclick="checkQ2(this, true)">A. ไม่เกิน (เพราะรวมเป็น 31 คน ไม่เกิน 36 คนตามรัฐธรรมนูญกำหนด)</button>
+        <button class="option-btn" onclick="checkQ2(this, false)">B. เกิน (เพราะรัฐมนตรีต้องมีน้อยกว่า 30 คน)</button>
+        <button class="option-btn" onclick="checkQ2(this, false)">C. ต้องมี 35 คนพอดีเป๊ะ</button>
+        <div class="feedback-box" id="fb-q2"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec4-next" style="display:none;" onclick="nextSection(5)">ไปลองจัดทีมคณะรัฐมนตรี →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 5: GAME - BUILD CABINET -->
+    <section class="section-card" id="sec-5">
+      <h2>🎮 MINI GAME : จัดทีมคณะรัฐมนตรี</h2>
+      <p>ลากตัวละครเข้าสู่ตำแหน่งให้ถูกต้องตามเงื่อนไขทางรัฐธรรมนูญ</p>
+
+      <div class="drag-container">
+        <div class="drop-zone" id="source-zone" ondrop="dropCabinet(event)" ondragover="allowDrop(event)">
+          <strong>คลังตำแหน่ง</strong>
+          <div class="drag-item" draggable="true" ondragstart="drag(event)" id="c-pm1" data-type="pm">👤 นายกรัฐมนตรี</div>
+          <div class="drag-item" draggable="true" ondragstart="drag(event)" id="c-pm2" data-type="pm">👤 นายกรัฐมนตรี (คนที่ 2)</div>
+          <div class="drag-item" draggable="true" ondragstart="drag(event)" id="c-m1" data-type="min">👥 รัฐมนตรีว่าการกระทรวงมหาดไทย</div>
+          <div class="drag-item" draggable="true" ondragstart="drag(event)" id="c-m2" data-type="min">👥 รัฐมนตรีว่าการกระทรวงศึกษาธิการ</div>
+          <div class="drag-item" draggable="true" ondragstart="drag(event)" id="c-m3" data-type="min">👥 รัฐมนตรีว่าการกระทรวงการคลัง</div>
+        </div>
+
+        <div class="drop-zone" id="cabinet-zone" style="background:var(--pastel-orange); border-color:var(--primary-orange);" ondrop="dropCabinet(event)" ondragover="allowDrop(event)">
+          <strong style="color:var(--primary-orange);">ห้องประชุมคณะรัฐมนตรี (เป้าหมาย)</strong>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button class="btn btn-orange" onclick="checkCabinetTeam()">ตรวจสอบทีม 🚀</button>
+      </div>
+      <div class="feedback-box" id="cabinet-fb"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec5-next" style="display:none;" onclick="nextSection(6)">ไปดูที่มานายกรัฐมนตรี →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 6: PM TIMELINE & PROCESS GAME -->
+    <section class="section-card" id="sec-6">
+      <h2>4. ที่มาและหน้าที่ของนายกรัฐมนตรี</h2>
+      <p>นายกรัฐมนตรีมาจากไหน? คลิกดู 3 ขั้นตอนสำคัญ</p>
+
+      <div style="display:flex; flex-direction:column; gap:12px; margin:20px 0;">
+        <div class="reveal-card" onclick="this.classList.toggle('open')">
+          <strong>STEP 1: ที่มา</strong>
+          <p style="margin-top:6px; font-size:0.9rem;">มาจากสมาชิกสภาผู้แทนราษฎรตามกระบวนการที่รัฐธรรมนูญกำหนด</p>
+        </div>
+        <div class="reveal-card" onclick="this.classList.toggle('open')">
+          <strong>STEP 2: วาระตำแหน่ง</strong>
+          <p style="margin-top:6px; font-size:0.9rem;">ต้องดำรงตำแหน่งรวมกันแล้วไม่เกิน 8 ปี ตามหลักเกณฑ์ที่รัฐธรรมนูญกำหนด</p>
+        </div>
+        <div class="reveal-card" onclick="this.classList.toggle('open')">
+          <strong>STEP 3: โปรดเกล้าฯ แต่งตั้ง</strong>
+          <p style="margin-top:6px; font-size:0.9rem;">ได้รับการแต่งตั้งเป็นนายกรัฐมนตรีตามกระบวนการที่รัฐธรรมนูญกำหนด</p>
+        </div>
+      </div>
+
+      <h2>🎮 ลำดับกระบวนการแต่งตั้ง</h2>
+      <p>ลากเรียงลำดับขั้นตอนให้ถูกต้อง (จากบนลงล่าง)</p>
+      <div id="sort-container" style="max-width:450px; margin:16px auto;">
+        <div class="drag-item" draggable="true" ondragstart="dragSort(event)" ondragover="allowDrop(event)" ondrop="dropSort(event)" id="s3">3. การแต่งตั้งตามกระบวนการ</div>
+        <div class="drag-item" draggable="true" ondragstart="dragSort(event)" ondragover="allowDrop(event)" ondrop="dropSort(event)" id="s1">1. กระบวนการเสนอชื่อตามรัฐธรรมนูญ</div>
+        <div class="drag-item" draggable="true" ondragstart="dragSort(event)" ondragover="allowDrop(event)" ondrop="dropSort(event)" id="s4">4. การเข้าปฏิบัติหน้าที่บริหารประเทศ</div>
+        <div class="drag-item" draggable="true" ondragstart="dragSort(event)" ondragover="allowDrop(event)" ondrop="dropSort(event)" id="s2">2. การพิจารณาเห็นชอบตามหลักเกณฑ์</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-orange" onclick="checkSortOrder()">ตรวจลำดับ 🎯</button>
+      </div>
+      <div class="feedback-box" id="sort-fb"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec6-next" style="display:none;" onclick="nextSection(7)">ไปดูบทบาทหน้าที่ของนายกฯ →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 7: PM DUTIES CARDS -->
+    <section class="section-card" id="sec-7">
+      <h2>5. หน้าที่สำคัญของนายกรัฐมนตรี</h2>
+      <p>คลิกเปิดการ์ดทั้ง 4 ใบเพื่อเปิดดูรายละเอียดภารกิจ</p>
+
+      <div class="grid-2">
+        <div class="reveal-card" onclick="revealDuty(this, 'นำคณะรัฐมนตรีบริหารประเทศให้เป็นไปตามกฎหมายและรัฐธรรมนูญ')">
+          <div style="font-size:1.5rem;">👑</div>
+          <strong>CARD 1</strong><br><small>คลิกเพื่อเปิดอ่าน</small>
+        </div>
+        <div class="reveal-card" onclick="revealDuty(this, 'กำหนดและขับเคลื่อนนโยบายของรัฐบาลที่ได้แถลงไว้ต่อรัฐสภา')">
+          <div style="font-size:1.5rem;">🎯</div>
+          <strong>CARD 2</strong><br><small>คลิกเพื่อเปิดอ่าน</small>
+        </div>
+        <div class="reveal-card" onclick="revealDuty(this, 'กำกับดูแลการบริหารราชการแผ่นดินของทุกกระทรวง')">
+          <div style="font-size:1.5rem;">🔍</div>
+          <strong>CARD 3</strong><br><small>คลิกเพื่อเปิดอ่าน</small>
+        </div>
+        <div class="reveal-card" onclick="revealDuty(this, 'ประสานการทำงานระหว่างคณะรัฐมนตรีและหน่วยงานรัฐทั้งหมด')">
+          <div style="font-size:1.5rem;">🤝</div>
+          <strong>CARD 4</strong><br><small>คลิกเพื่อเปิดอ่าน</small>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" onclick="nextSection(8)">เข้าใจหน้าที่แล้ว ไปเรื่องการตรวจสอบ →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 8: BALANCE OF POWER -->
+    <section class="section-card" id="sec-8">
+      <h2>6. การตรวจสอบและรับผิดชอบต่อรัฐสภา</h2>
+      <p>“รัฐบาลไม่ได้บริหารประเทศโดยไม่มีใครตรวจสอบ” ดูไดอะแกรมดุลอำนาจด้านล่าง</p>
+
+      <div style="background:var(--pastel-blue); padding:20px; border-radius:16px; text-align:center; margin:20px 0;">
+        <strong>👨‍👩‍👧‍👦 ประชาชน</strong> (เลือกตั้ง) → <strong>🏛️ รัฐสภา</strong> (ตรวจสอบ) ⇄ <strong>👔 คณะรัฐมนตรี</strong> (บริหารประเทศ)
+      </div>
+      <p style="font-size:0.9rem; text-align:center; font-weight:700;">💡 คณะรัฐมนตรีต้องบริหารราชการแผ่นดินภายใต้รัฐธรรมนูญ กฎหมาย และนโยบายที่แถลงต่อรัฐสภา</p>
+
+      <div class="quiz-box" style="background:#f8fafc; padding:16px; border-radius:16px; margin-top:16px;">
+        <p><strong>❓ คำถาม:</strong> "ทำไมรัฐบาลจึงต้องถูกตรวจสอบ?"</p>
+        <button class="option-btn" onclick="checkQ3(this, true)">A. เพื่อให้การใช้อำนาจเป็นไปตามกฎหมายและเกิดความรับผิดชอบต่อประชาชน</button>
+        <button class="option-btn" onclick="checkQ3(this, false)">B. เพื่อให้รัฐบาลทำงานช้าลง</button>
+        <button class="option-btn" onclick="checkQ3(this, false)">C. เพื่อไม่ให้รัฐบาลบริหารประเทศได้เลย</button>
+        <div class="feedback-box" id="fb-q3"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec8-next" style="display:none;" onclick="nextSection(9)">เข้าสู่ภารกิจที่ปรึกษา →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 9: SCENARIO ADVISOR GAME -->
+    <section class="section-card" id="sec-9">
+      <h2>🎮 SCENARIO: คุณคือที่ปรึกษานายกรัฐมนตรี</h2>
+      <p>วิเคราะห์สถานการณ์และเลือกข้อปฏิบัติที่ถูกต้องทางกฎหมาย</p>
+
+      <div style="background:#f8fafc; padding:16px; border-radius:16px; margin-bottom:16px;">
+        <strong>สถานการณ์:</strong> "รัฐบาลต้องการดำเนินนโยบายสำคัญที่มีผลกระทบต่อประชาชนจำนวนมาก คุณจะแนะนำนายกรัฐมนตรีอย่างไร?"
+        <button class="option-btn" onclick="checkScenario(this, false)">A. ดำเนินการทันทีโดยไม่ต้องสนใจกฎหมาย</button>
+        <button class="option-btn" onclick="checkScenario(this, true)">B. ดำเนินการตามรัฐธรรมนูญ กฎหมาย และนโยบายที่แถลงไว้</button>
+        <button class="option-btn" onclick="checkScenario(this, false)">C. ให้คนใดคนหนึ่งตัดสินใจแทนทั้งหมดโดยไม่ผ่านสภา</button>
+        <div class="feedback-box" id="fb-scen"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec9-next" style="display:none;" onclick="nextSection(10)">ไปเล่นเกมจริงหรือเท็จ →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 10: MATCHING GAME & TRUE/FALSE -->
+    <section class="section-card" id="sec-10">
+      <h2>🎮 MINI GAME : จริงหรือเท็จ</h2>
+      
+      <p><strong>ตอบคำถาม จริง หรือ เท็จ (True / False)</strong></p>
+      <div id="tf-container"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-orange" onclick="checkTFAnswers()">ตรวจคำตอบ จริง/เท็จ 🚀</button>
+      </div>
+      <div class="feedback-box" id="tf-fb"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec10-next" style="display:none;" onclick="nextSection(11)">เข้าสู่ภารกิจจำลอง Final Simulation! 🇹🇭</button>
+      </div>
+    </section>
+
+    <!-- SECTION 11: FINAL SIMULATION -->
+    <section class="section-card" id="sec-11">
+      <h2>🇹🇭 ภารกิจ : 1 วันในฐานะฝ่ายบริหาร</h2>
+      <p>รับบทที่ปรึกษาคณะรัฐมนตรี ตัดสินใจแก้ปัญหาน้ำท่วมในหลายจังหวัด</p>
+
+      <div class="stat-bar-box">
+        <div>📊 ประสิทธิภาพ<div class="stat-val" id="st-eff">50</div></div>
+        <div>⚖️ ความถูกต้อง<div class="stat-val" id="st-leg">50</div></div>
+        <div>👥 ประโยชน์ประชาชน<div class="stat-val" id="st-pop">50</div></div>
+        <div>🔎 ความรับผิดชอบ<div class="stat-val" id="st-acc">50</div></div>
+      </div>
+
+      <div id="sim-step-box" style="background:#f8fafc; padding:20px; border-radius:16px;">
+        <p id="sim-q-text"><strong>สถานการณ์:</strong> ประชาชนในหลายจังหวัดประสบอุทกภัยอย่างหนัก น้ำทะลักเข้าท่วมบ้านเรือนและพื้นที่การเกษตร</p>
+        <div id="sim-options"></div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec11-next" style="display:none;" onclick="nextSection(12)">เข้าสู่ Final Quiz 🏆</button>
+      </div>
+    </section>
+
+    <!-- SECTION 12: FINAL QUIZ (5 QUESTIONS) -->
+    <section class="section-card" id="sec-12">
+      <h2>🏆 FINAL QUIZ : ประเมินความเชี่ยวชาญ (5 ข้อ)</h2>
+      <p>แบบทดสอบวัดความเข้าใจเรื่อง "อำนาจบริหาร"</p>
+
+      <div id="final-quiz-container"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-orange" onclick="submitFinalQuiz()">ส่งคำตอบและดูผลประเมิน 🚀</button>
+      </div>
+      <div class="feedback-box" id="final-score-box" style="font-size:1.1rem; text-align:center; padding:20px;"></div>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-blue" id="btn-sec12-next" style="display:none;" onclick="nextSection(13)">ไปสรุปการเรียนรู้ (Reflection) →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 13: REFLECTION -->
+    <section class="section-card" id="sec-13">
+      <h2>📝 Learning Reflection</h2>
+      <p style="color:var(--primary-blue); font-weight:700;" id="reflection-badge-summary"></p>
+
+      <div style="margin-bottom:16px;">
+        <p><strong>1. วันนี้ฉันเข้าใจคำว่า 'อำนาจบริหาร' ว่าอย่างไร?</strong></p>
+        <textarea style="width:100%; height:60px; padding:10px; border-radius:12px; border:2px solid #cbd5e1;" placeholder="พิมพ์คำตอบสั้นๆ..."></textarea>
+
+        <p style="margin-top:12px;"><strong>2. นายกรัฐมนตรีและคณะรัฐมนตรีมีบทบาทสำคัญอย่างไร?</strong></p>
+        <textarea style="width:100%; height:60px; padding:10px; border-radius:12px; border:2px solid #cbd5e1;" placeholder="พิมพ์คำตอบสั้นๆ..."></textarea>
+
+        <p style="margin-top:12px;"><strong>3. ทำไมรัฐบาลจึงต้องอยู่ภายใต้รัฐธรรมนูญและกฎหมาย?</strong></p>
+        <textarea style="width:100%; height:60px; padding:10px; border-radius:12px; border:2px solid #cbd5e1;" placeholder="พิมพ์คำตอบสั้นๆ..."></textarea>
+
+        <p style="margin-top:12px;"><strong>4. ถ้าคุณเป็นนายกรัฐมนตรี คุณอยากแก้ปัญหาอะไรให้ประชาชนมากที่สุด เพราะอะไร?</strong></p>
+        <textarea style="width:100%; height:60px; padding:10px; border-radius:12px; border:2px solid #cbd5e1;" placeholder="พิมพ์คำตอบสั้นๆ..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+        <button class="btn btn-orange" onclick="alert('บันทึกคำตอบ Reflection เรียบร้อยแล้ว!')">บันทึกคำตอบ 💾</button>
+        <button class="btn btn-blue" onclick="restartApp()">เรียนรู้อีกครั้ง 🔄</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL POPUP -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card">
+      <h3 id="modal-title" style="color:var(--primary-orange); margin-bottom:12px;"></h3>
+      <div id="modal-body" style="line-height:1.6; color:#475569;"></div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn btn-blue" onclick="closePopup()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const totalSteps = 13;
+
+    // SECTION NAVIGATION & PROGRESS
+    function updateProgress() {
+      const pct = ((currentStep - 1) / (totalSteps - 1)) * 100;
+      document.getElementById('main-progress').style.width = pct + '%';
+      if(currentStep >= 4) document.getElementById('badge-1').classList.add('active');
+      if(currentStep >= 9) document.getElementById('badge-2').classList.add('active');
+    }
+
+    function nextSection(step) {
+      document.querySelectorAll('.section-card').forEach(el => el.classList.remove('active'));
+      document.getElementById(`sec-${step}`).classList.add('active');
+      currentStep = step;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // POPUPS & REVEALS
+    function selectPowerCard(el, type) {
+      document.querySelectorAll('.power-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function showPopup(type) {
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+
+      if(type === 'cabinet') {
+        title.innerText = '👥 คณะรัฐมนตรี';
+        body.innerHTML = 'องค์กรหลักของฝ่ายบริหาร มีหน้าที่บริหารราชการแผ่นดินตามหลักความรับผิดชอบร่วมกัน';
+      } else if(type === 'pm') {
+        title.innerText = '👤 นายกรัฐมนตรี';
+        body.innerHTML = 'หัวหน้าฝ่ายบริหารและผู้นำคณะรัฐมนตรีในการนำนโยบายไปปฏิบัติจริง';
+      } else if(type === 'gov') {
+        title.innerText = '🏛️ การบริหารราชการแผ่นดิน';
+        body.innerHTML = 'การขับเคลื่อนงานผ่านกระทรวง ทรวง กรม เพื่อประโยชน์สุขของประชาชน';
+      } else if(type === 'agency') {
+        title.innerText = '🏢 หน่วยงานของรัฐ';
+        body.innerHTML = 'กลไกในการปฏิบัติงานตามกฎหมายและนโยบายในพื้นที่จริงทั่วประเทศ';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closePopup() { document.getElementById('modal').style.display = 'none'; }
+
+    function revealDuty(el, text) {
+      el.classList.add('open');
+      el.innerHTML = `<div style="color:var(--primary-blue); font-weight:700;">${text}</div>`;
+    }
+
+    // CHECK QUIZZES
+    function checkQ1(btn, isCorrect) {
+      const fb = document.getElementById('fb-q1');
+      fb.style.display = 'block';
+      if(isCorrect) {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '✓ ถูกต้อง! ฝ่ายบริหารทำหน้าที่นำกฎหมายและนโยบายไปปฏิบัติจริง';
+        document.getElementById('btn-sec2-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ ยังไม่ถูกต้องลองคิดดูว่าใครคือผู้ใช้กฎหมายบริหารประเทศ';
+      }
+    }
+
+    function checkQ2(btn, isCorrect) {
+      const fb = document.getElementById('fb-q2');
+      fb.style.display = 'block';
+      if(isCorrect) {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '✓ ถูกต้อง! นายกฯ 1 คน + รัฐมนตรีไม่เกิน 35 คน (รวมไม่เกิน 36 คน) 30 คนจึงไม่เกินกำหนด';
+        document.getElementById('btn-sec4-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ ลองคำนวณใหม่ รัฐธรรมนูญกำหนดรัฐมนตรีอื่น "ไม่เกิน 35 คน"';
+      }
+    }
+
+    function checkQ3(btn, isCorrect) {
+      const fb = document.getElementById('fb-q3');
+      fb.style.display = 'block';
+      if(isCorrect) {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '✓ ถูกต้อง! การตรวจสอบช่วยป้องการใช้อำนาจเกินขอบเขตและให้เกิดประโยชน์สูงสุดแก่ประชาชน';
+        document.getElementById('btn-sec8-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ ยังไม่ถูกต้อง ในระบบประชาธิปไตยการตรวจสอบมีไว้เพื่อความถูกต้องถ่วงดุล';
+      }
+    }
+
+    function checkScenario(btn, isCorrect) {
+      const fb = document.getElementById('fb-scen');
+      fb.style.display = 'block';
+      if(isCorrect) {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '✓ คำแนะนำยอดเยี่ยม! ฝ่ายบริหารต้องอยู่ภายใต้รัฐธรรมนูญและกฎหมายเสมอ';
+        document.getElementById('btn-sec9-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ ไม่ถูกต้อง ฝ่ายบริหารไม่สามารถละเว้นการปฏิบัติตามกฎหมายได้';
+      }
+    }
+
+    // DRAG & DROP CABINET GAME
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+
+    function dropCabinet(ev) {
+      ev.preventDefault();
+      const data = ev.dataTransfer.getData("text");
+      const el = document.getElementById(data);
+      let target = ev.target;
+      if(!target.classList.contains('drop-zone')) target = target.closest('.drop-zone');
+      if(target) target.appendChild(el);
+    }
+
+    function checkCabinetTeam() {
+      const cabinetZone = document.getElementById('cabinet-zone');
+      const items = cabinetZone.querySelectorAll('.drag-item');
+      let pmCount = 0;
+      let minCount = 0;
+
+      items.forEach(it => {
+        if(it.getAttribute('data-type') === 'pm') pmCount++;
+        if(it.getAttribute('data-type') === 'min') minCount++;
+      });
+
+      const fb = document.getElementById('cabinet-fb');
+      fb.style.display = 'block';
+
+      if(pmCount === 1 && minCount > 0 && minCount <= 35) {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '✓ ทีมคณะรัฐมนตรีพร้อมบริหารประเทศ! (นายกฯ 1 คน และรัฐมนตรีไม่เกิน 35 คน)';
+        document.getElementById('btn-sec5-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ จำนวนยังไม่ถูกต้อง! ต้องมีนายกรัฐมนตรีเพียง 1 คนเท่านั้น และมีรัฐมนตรีประกอบร่วมด้วย';
+      }
+    }
+
+    // DRAG SORTING
+    let draggedSortItem = null;
+    function dragSort(ev) { draggedSortItem = ev.target; }
+    function dropSort(ev) {
+      ev.preventDefault();
+      if (ev.target.classList.contains('drag-item') && ev.target !== draggedSortItem) {
+        const container = document.getElementById('sort-container');
+        const items = Array.from(container.children);
+        const draggedIndex = items.indexOf(draggedSortItem);
+        const targetIndex = items.indexOf(ev.target);
+
+        if (draggedIndex < targetIndex) {
+          container.insertBefore(draggedSortItem, ev.target.nextSibling);
+        } else {
+          container.insertBefore(draggedSortItem, ev.target);
+        }
+      }
+    }
+
+    function checkSortOrder() {
+      const container = document.getElementById('sort-container');
+      const items = container.querySelectorAll('.drag-item');
+      const currentOrder = Array.from(items).map(i => i.id).join('');
+      const fb = document.getElementById('sort-fb');
+      fb.style.display = 'block';
+
+      if(currentOrder === "s1s2s3s4") {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '✓ เก่งมาก! คุณเข้าใจลำดับกระบวนการแต่งตั้งนายกรัฐมนตรีถูกต้องแล้ว';
+        document.getElementById('btn-sec6-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ ลำดับยังไม่ถูกต้อง ลองสังเกตตัวเลขหัวข้อเพื่อเรียงลำดับดูใหม่นะ';
+      }
+    }
+
+    // TRUE / FALSE DATA
+    const tfData = [
+      { q: "1. คณะรัฐมนตรีประกอบด้วยนายกรัฐมนตรี 1 คน", ans: true },
+      { q: "2. รัฐมนตรีอื่นในคณะรัฐมนตรีมีได้ไม่เกิน 35 คน", ans: true },
+      { q: "3. ฝ่ายบริหารมีหน้าที่หลักในการพิจารณาพิพากษาคดี", ans: false },
+      { q: "4. คณะรัฐมนตรีต้องบริหารประเทศตามรัฐธรรมนูญและกฎหมาย", ans: true },
+      { q: "5. รัฐบาลสามารถบริหารประเทศโดยไม่ต้องถูกตรวจสอบใดๆ", ans: false },
+      { q: "6. นายกรัฐมนตรีเป็นหัวหน้าฝ่ายบริหาร", ans: true }
+    ];
+    let tfAnswers = {};
+
+    function initTF() {
+      const container = document.getElementById('tf-container');
+      container.innerHTML = '';
+      tfData.forEach((item, index) => {
+        let html = `<div style="background:#f8fafc; padding:12px; border-radius:12px; margin-bottom:8px;">
+          <p><strong>${item.q}</strong></p>
+          <div style="display:flex; gap:10px; margin-top:6px;">
+            <button class="btn btn-secondary" style="padding:6px 16px; font-size:0.85rem;" id="tf_${index}_t" onclick="selectTF(${index}, true)">จริง</button>
+            <button class="btn btn-secondary" style="padding:6px 16px; font-size:0.85rem;" id="tf_${index}_f" onclick="selectTF(${index}, false)">เท็จ</button>
+          </div>
+        </div>`;
+        container.innerHTML += html;
+      });
+    }
+
+    function selectTF(idx, val) {
+      tfAnswers[idx] = val;
+      const btnT = document.getElementById(`tf_${idx}_t`);
+      const btnF = document.getElementById(`tf_${idx}_f`);
+      if(val) {
+        btnT.style.background = "var(--primary-blue)"; btnT.style.color = "white";
+        btnF.style.background = "#cbd5e1"; btnF.style.color = "var(--text-main)";
+      } else {
+        btnF.style.background = "var(--primary-orange)"; btnF.style.color = "white";
+        btnT.style.background = "#cbd5e1"; btnT.style.color = "var(--text-main)";
+      }
+    }
+
+    function checkTFAnswers() {
+      if(Object.keys(tfAnswers).length < 6) {
+        alert('กรุณาตอบให้ครบทั้ง 6 ข้อครับ');
+        return;
+      }
+      let correct = true;
+      tfData.forEach((item, i) => {
+        if(tfAnswers[i] !== item.ans) correct = false;
+      });
+
+      const fb = document.getElementById('tf-fb');
+      fb.style.display = 'block';
+      if(correct) {
+        fb.className = 'feedback-box correct';
+        fb.innerText = '🎉 ถูกต้องครบถ้วนทั้งหมด! คุณมีความเข้าใจเกี่ยวกับหลักการบริหารอย่างแม่นยำ';
+        document.getElementById('btn-sec10-next').style.display = 'inline-flex';
+      } else {
+        fb.className = 'feedback-box incorrect';
+        fb.innerText = '❌ มีบางข้อตอบไม่ถูกต้อง ลองทบทวนคำตอบอีกครั้งนะครับ';
+      }
+    }
+
+    // FINAL SIMULATION GAME
+    let simStats = { eff: 50, leg: 50, pop: 50, acc: 50 };
+    function updateSimStats() {
+      document.getElementById('st-eff').innerText = simStats.eff;
+      document.getElementById('st-leg').innerText = simStats.leg;
+      document.getElementById('st-pop').innerText = simStats.pop;
+      document.getElementById('st-acc').innerText = simStats.acc;
+    }
+
+    function loadSimStep() {
+      const optionsBox = document.getElementById('sim-options');
+      optionsBox.innerHTML = `
+        <button class="option-btn" onclick="chooseSim(10, 10, 15, 10)">A. ประสานกระทรวงมหาดไทยและตั้งงบฉุกเฉินช่วยเหลือตามกฎหมาย</button>
+        <button class="option-btn" onclick="chooseSim(15, -20, 10, -10)">B. สั่งการโยกงบส่วนอื่นมาใช้ทันทีโดยไม่ผ่านกระบวนการ</button>
+        <button class="option-btn" onclick="chooseSim(-10, 10, -15, 5)">C. ตั้งคณะกรรมการศึกษาสภาพปัญหาก่อนโดยยังไม่แจกถุงยังชีพ</button>
+      `;
+    }
+
+    function chooseSim(e, l, p, a) {
+      simStats.eff += e; simStats.leg += l; simStats.pop += p; simStats.acc += a;
+      updateSimStats();
+      const optionsBox = document.getElementById('sim-options');
+      optionsBox.innerHTML = `<div class="feedback-box correct" style="display:block;">
+        ✓ การตัดสินใจของคุณถูกบันทึกแล้ว! การบริหารราชการแผ่นดินต้องสมดุลทั้งความรวดเร็ว ประโยชน์ประชาชน และความถูกต้องตามกฎหมาย
+      </div>`;
+      document.getElementById('btn-sec11-next').style.display = 'inline-flex';
+    }
+
+    // FINAL QUIZ (REDUCED TO 5 QUESTIONS)
+    const finalQuizData = [
+      { q: "1. หน้าที่หลักของ 'ฝ่ายบริหาร' คือข้อใด?", options: ["ตรากฎหมายและแก้ไขปรับปรุงกฎหมาย", "นำกฎหมายและนโยบายไปบริหารประเทศให้เกิดผลจริง", "พิจารณาพิพากษาคดีความตัดสินผู้กระทำผิด"], ans: 1 },
+      { q: "2. โครงสร้างของคณะรัฐมนตรีตามรัฐธรรมนูญประกอบด้วยใครบ้าง?", options: ["นายกรัฐมนตรี 1 คน และรัฐมนตรีอื่นอีกไม่เกิน 35 คน", "นายกรัฐมนตรี 1 คน และรัฐมนตรีอื่นกี่คนก็ได้ไม่จำกัด", "นายกรัฐมนตรี 2 คน และคณะกรรมการสภา"], ans: 0 },
+      { q: "3. นายกรัฐมนตรีสามารถดำรงตำแหน่งรวมกันได้ไม่เกินกี่ปี?", options: ["ไม่เกิน 4 ปี", "ไม่เกิน 8 ปี", "ดำรงตำแหน่งได้ตลอดชีวิต"], ans: 1 },
+      { q: "4. เหตุใดคณะรัฐมนตรีจึงต้องบริหารประเทศโดยขึ้นอยู่กับการตรวจสอบของรัฐสภา?", options: ["เพื่อให้การใช้อำนาจเป็นไปตามกฎหมายและมีความรับผิดชอบต่อประชาชน", "เพื่อให้ฝ่ายบริหารทำงานได้ล่าช้าและยุ่งยากขึ้น", "เพื่อให้ฝ่ายนิติบัญญัติมาทำงานแทนฝ่ายบริหาร"], ans: 0 },
+      { q: "5. หากเกิดปัญหาภัยพิบัติขึ้นในประเทศ ฝ่ายบริหารควรดำเนินการอย่างไรเป็นสำคัญ?", options: ["สั่งการแก้ปัญหาทันทีโดยละเว้นการปฏิบัติตามกฎหมาย", "ใช้อำนาจบริหารผ่านกระทรวง/หน่วยงานรัฐตามกรอบกฎหมายเพื่อช่วยประชาชน", "ปฏิเสธการแก้ปัญหาแล้วให้ประชาชนจัดการตนเอง"], ans: 1 }
+    ];
+    let finalQuizAns = {};
+
+    function initFinalQuiz() {
+      const container = document.getElementById('final-quiz-container');
+      container.innerHTML = '';
+      finalQuizData.forEach((item, index) => {
+        let html = `<div style="background:#f8fafc; padding:14px; border-radius:12px; margin-bottom:12px;"><p><strong>${item.q}</strong></p>`;
+        item.options.forEach((opt, optIdx) => {
+          html += `<button class="option-btn" id="fq_${index}_${optIdx}" onclick="selectFinalAns(${index}, ${optIdx})">${opt}</button>`;
+        });
+        html += `</div>`;
+        container.innerHTML += html;
+      });
+    }
+
+    function selectFinalAns(qIdx, optIdx) {
+      finalQuizAns[qIdx] = optIdx;
+      finalQuizData[qIdx].options.forEach((_, i) => {
+        const btn = document.getElementById(`fq_${qIdx}_${i}`);
+        if(btn) btn.classList.remove('selected');
+      });
+      document.getElementById(`fq_${qIdx}_${optIdx}`).classList.add('selected');
+    }
+
+    function submitFinalQuiz() {
+      if(Object.keys(finalQuizAns).length < 5) {
+        alert('กรุณาตอบให้ครบทั้ง 5 ข้อก่อนส่งนะครับ');
+        return;
+      }
+      let score = 0;
+      finalQuizData.forEach((item, index) => {
+        if(finalQuizAns[index] === item.ans) score++;
+      });
+
+      const scoreBox = document.getElementById('final-score-box');
+      scoreBox.style.display = 'block';
+
+      let title = "";
+      if(score === 5) title = "🏆 สุดยอดนักบริหารประเทศ (100%)";
+      else if(score === 4) title = "🥇 นักวิเคราะห์นโยบาย (80%)";
+      else if(score === 3) title = "🥈 ผู้ช่วยฝ่ายบริหาร (60%)";
+      else title = "🌱 นักสำรวจอำนาจบริหาร (<60%)";
+
+      scoreBox.className = 'feedback-box correct';
+      scoreBox.innerHTML = `คุณทำคะแนนได้: <strong>${score} / 5</strong> คะแนน<br>ฉายาของคุณคือ: <strong>${title}</strong>`;
+
+      document.getElementById('reflection-badge-summary').innerText = `คุณจบภารกิจด้วยคะแนน ${score}/5 (${title})`;
+      document.getElementById('badge-3').classList.add('active');
+      document.getElementById('btn-sec12-next').style.display = 'inline-flex';
+    }
+
+    function restartApp() {
+      finalQuizAns = {};
+      tfAnswers = {};
+      simStats = { eff: 50, leg: 50, pop: 50, acc: 50 };
+      initTF();
+      initFinalQuiz();
+      loadSimStep();
+      updateSimStats();
+      nextSection(1);
+    }
+
+    window.onload = function() {
+      initTF();
+      initFinalQuiz();
+      loadSimStep();
+      updateSimStats();
+    };
+  </script>
+</body>
+</html>
